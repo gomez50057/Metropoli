@@ -3,7 +3,11 @@ import { NextResponse } from 'next/server';
 const trimSlash = (value) => (value || '').replace(/\/+$/, '');
 
 function apiUrl(request, path) {
-    const base = trimSlash(process.env.NEXT_PUBLIC_API_BASE_URL || process.env.NEXT_PUBLIC_API_URL);
+    const base = trimSlash(
+        process.env.BACKEND_INTERNAL_URL ||
+        process.env.NEXT_PUBLIC_API_BASE_URL ||
+        process.env.NEXT_PUBLIC_API_URL
+    );
     if (!base) return new URL(path, request.url).toString();
     return base.endsWith('/api') ? `${base}${path.replace(/^\/api/, '')}` : `${base}${path}`;
 }

@@ -1,0 +1,87 @@
+name: metropoli-development
+
+services:
+  db:
+    image: metropoli-postgres:16
+    build:
+      context: .
+      dockerfile: Dockerfile.postgres
+    restart: unless-stopped
+    env_file:
+      - ../backend/.env.development
+    environment:
+      # The backup creates db_metropoli itself and owns it as metropoli_admin.
+      POSTGRES_DB: postgres
+    volumes:
+      - metropoli_development_data:/var/lib/postgresql/data
+      - ./docker/postgres/90-restrict-admin.sh:/docker-entrypoint-initdb.d/90-restrict-admin.sh:ro
+      - type: bind
+        source: ../metropoli_full_backup_2026-12-08_11-01.sql
+        target: /docker-entrypoint-initdb.d/10-metropoli-full-backup.sql
+        read_only: true
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d db_metropoli"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ../backend
+    restart: unless-stopped
+    env_file:
+      - ../backend/.env.development
+    environment:
+      POSTGRES_DB: db_metropoli
+      POSTGRES_USER: metropoli_admin
+      POSTGRES_HOST: db
+      MEDIA_ROOT: /app/media
+    volumes:
+      - ../backend:/app
+      - ../backend/media:/app/media
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    command:
+      - sh
+      - -c
+      - >-
+        python manage.py migrate --noinput &&
+        python manage.py seed_acuerdos_metropolitanos &&
+        python manage.py runserver 0.0.0.0:8000
+
+  frontend:
+    build:
+      context: .
+    restart: unless-stopped
+    env_file:
+      - ./.env.development
+    environment:
+      BACKEND_INTERNAL_URL: http://backend:8000
+    volumes:
+      - /app/node_modules
+      - /app/.next
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    depends_on:
+      - backend
+    develop:
+      watch:
+        - action: sync
+          path: .
+          target: /app
+          ignore:
+            - .env*
+            - .git/
+            - .next/
+            - node_modules/
+            - output/
+            - playwright-report/
+            - test-results/
+
+volumes:
+  metropoli_development_data:
