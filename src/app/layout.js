@@ -1,4 +1,5 @@
 import Footer from '@/components/shared/Footer';
+import Chatbot from '@/features/chat/components/Chatbot';
 import GoogleAnalytics from '@/components/shared/GoogleAnalytics';
 import { SITE_URL } from '@/config/api';
 import '../styles/globals.css';
@@ -45,6 +46,7 @@ export default function RootLayout({ children }) {
       <body>
         <main>{children}</main>
         <Footer />
+        <Chatbot />
       </body>
     </html>
   );
