@@ -1,5 +1,47 @@
 This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
 
+## Levantar frontend y backend en desarrollo con Docker
+
+Este entorno inicia PostgreSQL, Django y Next.js directamente, sin Nginx. Conserva esta estructura y copia también los `.env.development` existentes (no se incluyen en Git por contener configuración local):
+
+```text
+Metropoli/
+├── backend/
+│   └── .env.development
+├── metropoli_full_backup_2026-12-08_11-01.sql
+└── frontend/
+    └── .env.development
+```
+
+Desde `frontend`, levanta los servicios en una terminal:
+
+```bash
+docker compose --env-file .env.development -f compose.development.yaml up -d --build
+```
+
+En una segunda terminal, desde el mismo directorio, inicia la sincronización del frontend y deja ese comando abierto:
+
+```bash
+docker compose --env-file .env.development -f compose.development.yaml watch --no-up frontend
+```
+
+Ahora los cambios que guardes en `frontend/` se sincronizan al contenedor sin reconstruirlo; Next aplica Fast Refresh. Abre el frontend en `http://localhost:3000`. El backend queda disponible en `http://localhost:8000` y la configuración de desarrollo del frontend ya apunta ahí para las solicitudes de API. La base inicia desde `metropoli_full_backup_2026-12-08_11-01.sql` la primera vez que se crea su volumen. El backend conserva su configuración de desarrollo; Compose adapta la conexión de base a `db_metropoli` y al rol propietario del respaldo.
+
+Para revisar los servicios y sus registros:
+
+```bash
+docker compose --env-file .env.development -f compose.development.yaml ps
+docker compose --env-file .env.development -f compose.development.yaml logs -f db backend frontend
+```
+
+Para detenerlos conservando la base y los archivos:
+
+```bash
+docker compose --env-file .env.development -f compose.development.yaml down
+```
+
+El respaldo SQL se importa solo al inicializar un volumen vacío. `down` conserva el volumen; no uses `down -v` si quieres conservar los datos.
+
 ## Getting Started
 
 First, run the development server:
