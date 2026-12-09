@@ -1,20 +1,5 @@
-# Código, datos fuente, configuración y recursos multimedia se versionan.
-# Estas reglas no retiran archivos que Git ya tiene versionados.
-
-# Dependencias y cachés
+# Dependencias y archivos generados por Next.js
 node_modules/
-.pnp/
-.pnp.*
-.yarn/cache/
-.yarn/unplugged/
-.yarn/install-state.gz
-.cache/
-.turbo/
-.swc/
-.eslintcache
-.stylelintcache
-
-# Compilación y despliegue local
 .next/
 out/
 dist/
@@ -24,7 +9,7 @@ coverage/
 *.tsbuildinfo
 next-env.d.ts
 
-# Navegadores, pruebas y herramientas locales
+# Cachés y artefactos locales de navegador/pruebas
 .playwright*/
 playwright-report/
 test-results/
@@ -34,30 +19,8 @@ blob-report/
 /artifacts/
 /screenshots/
 *.har
-/AGENTS.md
-/CLAUDE.md
 
-# Archivos comprimidos, ejecutables y respaldos
-*.[zZ][iI][pP]
-*.[rR][aA][rR]
-*.7[zZ]
-*.[tT][aA][rR]
-*.[gG][zZ]
-*.[eE][xX][eE]
-*.[dD][lL][lL]
-*.[mM][sS][iI]
-*.[bB][aA][kK]
-*.[bB][aA][cC][kK][uU][pP]
-*.[dD][uU][mM][pP]
-*.[dD][bB]
-*.[sS][qQ][lL][iI][tT][eE]
-*.[sS][qQ][lL][iI][tT][eE]3
-/backups/
-/dumps/
-/respaldo*.sql
-/backup*.sql
-
-# Secretos; conservar únicamente plantillas de ejemplo
+# Variables y credenciales locales; conservar solo plantillas
 .env
 .env.*
 !.env.example
@@ -69,7 +32,17 @@ blob-report/
 *.p12
 *.pfx
 
-# Temporales y registros
+# Bases locales y respaldos con datos
+*.db
+*.sqlite
+*.sqlite3
+/backups/
+/dumps/
+/respaldo*.sql
+/backup*.sql
+/metropoli_full_backup_*.sql
+
+# Registros y archivos temporales
 *.log
 *.log.*
 *.pid
@@ -83,10 +56,12 @@ blob-report/
 *~
 /tmp/
 /temp/
+
+# Archivos locales de sistema y editor
 .DS_Store
 Thumbs.db
 Desktop.ini
 .idea/
 .history/
-lectura-forms.json
-.0 img-talleres-pmiu-zmp
+/AGENTS.md
+/CLAUDE.md
